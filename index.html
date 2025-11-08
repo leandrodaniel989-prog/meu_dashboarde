@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesquisa Estatística EEPGM - Matutino</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- JSZip CDN (para baixar todos os gráficos em ZIP) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estilo para o modal de destaque */
+        #highlightModal {
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans">
+
+    <div class="container mx-auto p-6 md:p-12">
+        <header class="mb-10 text-center">
+            <h1 class="text-4xl font-bold text-gray-800">Pesquisa Estatística EEPGM</h1>
+            <h2 class="text-2xl font-semibold text-blue-600 mt-2">Turno Matutino</h2>
+            <p class="text-lg text-gray-600 mt-2">Comparação das respostas de cada turma (em porcentagem)</p>
+            <p class="text-md text-gray-500 mt-1">Pesquisa realizada pela turma do 2° ano A (turno matutino)</p>
+            <p class="text-md text-gray-500 mt-1">Professor Tutor: Daniel Leandro Santos Barros</p>
+            <!-- Botões de Download Adicionados -->
+            <div class="mt-6 flex flex-col sm:flex-row justify-center gap-4">
+                <button id="downloadCsvButton" class="bg-green-600 text-white font-bold py-2 px-5 rounded-lg shadow-md hover:bg-green-700 transition-colors duration-300 transform hover:scale-105">
+                    Baixar Dados Brutos (CSV)
+                </button>
+                <button id="downloadZipButton" class="bg-purple-600 text-white font-bold py-2 px-5 rounded-lg shadow-md hover:bg-purple-700 transition-colors duration-300 transform hover:scale-105">
+                    Baixar Todos os Gráficos (ZIP)
+                </button>
+            </div>
+        </header>
+
+        <!-- Grid para os Gráficos -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <!-- Card do Gráfico 1: Uso de Tecnologia -->
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-gray-700">Uso de Tecnologia para Estudar - Turno Matutino</h2>
+                    <div class="flex gap-2">
+                        <!-- Botão de Destacar -->
+                        <button class="highlight-chart-btn p-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors" data-chart-id="techChart" title="Destacar Gráfico">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 1v4m0 0h-4m4 0l-5-5" />
+                            </svg>
+                        </button>
+                        <button class="download-chart-btn p-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors" data-chart-id="techChart" title="Baixar Gráfico como PNG">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="relative h-96">
+                    <canvas id="techChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Card do Gráfico 2: Alimentação -->
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-gray-700">Alimentação Antes da Escola - Turno Matutino</h2>
+                    <div class="flex gap-2">
+                        <!-- Botão de Destacar -->
+                        <button class="highlight-chart-btn p-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors" data-chart-id="foodChart" title="Destacar Gráfico">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 1v4m0 0h-4m4 0l-5-5" />
+                            </svg>
+                        </button>
+                        <button class="download-chart-btn p-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors" data-chart-id="foodChart" title="Baixar Gráfico como PNG">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="relative h-96">
+                    <canvas id="foodChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Card do Gráfico 3: Desempenho Escolar -->
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-gray-700">Estratégias de Desempenho Escolar - Turno Matutino</h2>
+                    <div class="flex gap-2">
+                        <!-- Botão de Destacar -->
+                        <button class="highlight-chart-btn p-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors" data-chart-id="performanceChart" title="Destacar Gráfico">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 1v4m0 0h-4m4 0l-5-5" />
+                            </svg>
+                        </button>
+                        <button class="download-chart-btn p-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors" data-chart-id="performanceChart" title="Baixar Gráfico como PNG">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="relative h-96">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Card do Gráfico 4: Esportes -->
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-gray-700">Frequência de Atividade Física - Turno Matutino</h2>
+                    <div class="flex gap-2">
+                        <!-- Botão de Destacar -->
+                        <button class="highlight-chart-btn p-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors" data-chart-id="sportsChart" title="Destacar Gráfico">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 1v4m0 0h-4m4 0l-5-5" />
+                            </svg>
+                        </button>
+                        <button class="download-chart-btn p-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors" data-chart-id="sportsChart" title="Baixar Gráfico como PNG">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="relative h-96">
+                    <canvas id="sportsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Card do Gráfico 5: Hábito de Leitura -->
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-gray-700">Hábito de Leitura - Turno Matutino</h2>
+                    <div class="flex gap-2">
+                        <!-- Botão de Destacar -->
+                        <button class="highlight-chart-btn p-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors" data-chart-id="readingChart" title="Destacar Gráfico">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 1v4m0 0h-4m4 0l-5-5" />
+                            </svg>
+                        </button>
+                        <button class="download-chart-btn p-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors" data-chart-id="readingChart" title="Baixar Gráfico como PNG">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="relative h-96">
+                    <canvas id="readingChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Card do Gráfico 6: Tempo de Estudo Extra -->
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-gray-700">Tempo de Estudo Extraclasse - Turno Matutino</h2>
+                    <div class="flex gap-2">
+                        <!-- Botão de Destacar -->
+                        <button class="highlight-chart-btn p-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors" data-chart-id="studyChart" title="Destacar Gráfico">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 1v4m0 0h-4m4 0l-5-5" />
+                            </svg>
+                        </button>
+                        <button class="download-chart-btn p-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors" data-chart-id="studyChart" title="Baixar Gráfico como PNG">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="relative h-96">
+                    <canvas id="studyChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Card do Gráfico 7: Tempo em Tela (Não-Estudo) -->
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-gray-700">Tempo em Tela (Não-Estudo) - Turno Matutino</h2>
+                    <div class="flex gap-2">
+                        <!-- Botão de Destacar -->
+                        <button class="highlight-chart-btn p-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors" data-chart-id="screenTimeChart" title="Destacar Gráfico">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 1v4m0 0h-4m4 0l-5-5" />
+                            </svg>
+                        </button>
+                        <button class="download-chart-btn p-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors" data-chart-id="screenTimeChart" title="Baixar Gráfico como PNG">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="relative h-96">
+                    <canvas id="screenTimeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Card do Gráfico 8: Transporte Escolar -->
+            <div class="bg-white p-6 rounded-2xl shadow-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-gray-700">Transporte Escolar - Turno Matutino</h2>
+                    <div class="flex gap-2">
+                        <!-- Botão de Destacar -->
+                        <button class="highlight-chart-btn p-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors" data-chart-id="transportChart" title="Destacar Gráfico">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 1v4m0 0h-4m4 0l-5-5" />
+                            </svg>
+                        </button>
+                        <button class="download-chart-btn p-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors" data-chart-id="transportChart" title="Baixar Gráfico como PNG">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="relative h-96">
+                    <canvas id="transportChart"></canvas>
+                </div>
+            </div>
+
+        </div> <!-- Fim do Grid -->
+    </div>
+
+    <!-- Modal de Apresentação -->
+    <div id="highlightModal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50 hidden opacity-0" onclick="closeHighlightModal()">
+        <div class="bg-white p-6 rounded-2xl shadow-xl w-full max-w-4xl relative" onclick="event.stopPropagation()">
+            <!-- Botão de Fechar -->
+            <button onclick="closeHighlightModal()" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 text-3xl">&times;</button>
+            <!-- Título do Gráfico -->
+            <h3 id="modalTitle" class="text-2xl font-bold text-gray-800 text-center mb-6"></h3>
+            <!-- Canvas do Gráfico -->
+            <div class="relative h-[70vh]"> <!-- Altura alta para apresentação -->
+                <canvas id="modalCanvas"></canvas>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // Armazena as instâncias dos gráficos para o download e destaque
+            let chartInstances = {};
+            // Armazena a instância do gráfico no modal
+            let modalChartInstance = null;
+
+            // Paleta de cores
+            const colors = [
+                '#D32F2F', // Vermelho Vibrante
+                '#1976D2', // Azul Vibrante
+                '#388E3C', // Verde Vibrante
+                '#FBC02D', // Amarelo Vibrante
+                '#7B1FA2', // Roxo Vibrante
+            ];
+
+            // Rótulos das turmas (Eixo X)
+            // IA, IB/LB, 2A, 2B, 2C, 3A, 3B, 3C
+            const turmas = ['1A', '1B', '2A', '2B', '2C', '3A', '3B', '3C'];
+
+            // --- Helper function to calculate totals and percentages ---
+            // Converte dados brutos em datasets para gráficos de barras (lado a lado, com %)
+            const convertToStackedPercentage = (datasets, colorPalette) => {
+                const numClasses = datasets[0].data.length;
+                const totals = new Array(numClasses).fill(0);
+
+                // 1. Calcula os totais para cada turma (cada barra no eixo X)
+                datasets.forEach(dataset => {
+                    dataset.data.forEach((value, index) => {
+                        totals[index] += value;
+                    });
+                });
+
+                // 2. Cria novos datasets com valores em porcentagem
+                const percentageDatasets = datasets.map((dataset, i) => {
+                    const percentageData = dataset.data.map((value, index) => {
+                        const total = totals[index];
+                        // Calcula (valor / total) * 100. Retorna 0 se o total for 0 para evitar NaN.
+                        return total === 0 ? 0 : (value / total) * 100;
+                    });
+                    // Retorna o novo dataset com dados em % e cor
+                    return { 
+                        ...dataset, 
+                        data: percentageData,
+                        backgroundColor: colorPalette[i % colorPalette.length] // Adiciona a cor
+                    };
+                });
+
+                return percentageDatasets;
+            };
+
+            // Configurações Padrão para os gráficos de barras
+            const defaultBarOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        callbacks: {
+                            label: function(context) {
+                                // Formata a dica para mostrar porcentagem
+                                const label = context.dataset.label || '';
+                                const value = context.parsed.y;
+                                if (value === null) return '';
+                                // Mostra a contagem bruta (do allRawData) e a porcentagem
+                                // Para encontrar a contagem bruta, precisamos de uma referência...
+                                // Por simplicidade, vamos mostrar apenas a porcentagem formatada.
+                                return ` ${label}: ${value.toFixed(1)}%`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Porcentagem (%)' // Título do eixo Y
+                        }
+                    },
+                    x: {
+                         title: {
+                            display: true,
+                            text: 'Turmas'
+                        }
+                    }
+                }
+            };
+
+            // Função helper para criar os gráficos de barras
+            const createBarChart = (ctx, chartData) => {
+                const chart = new Chart(ctx, { // Salva a instância do gráfico
+                    type: 'bar',
+                    data: chartData,
+                    options: defaultBarOptions
+                });
+                chartInstances[ctx.canvas.id] = chart; // Armazena a instância
+            };
+
+            // --- Objeto com todos os dados brutos para o CSV ---
+            // DADOS DO TURNO MATUTINO
+            // Turmas: IA, LB/IB, 2A, 2B, 2C, 3A, 3B, 3C
+            const allRawData = {
+                'Uso de Tecnologia': [
+                    { label: 'Celular', data: [23, 22, 12, 13, 19, 23, 18, 15] },
+                    { label: 'Notebook', data: [1, 2, 0, 1, 2, 2, 1, 3] },
+                    { label: 'Tablet', data: [0, 0, 0, 1, 0, 0, 1, 1] },
+                    { label: 'Não utilizo', data: [1, 0, 2, 2, 0, 0, 2, 4] }
+                ],
+                'Alimentação': [
+                    { label: 'Sempre', data: [32, 28, 18, 20, 23, 26, 21, 18] },
+                    { label: 'Dias alternados', data: [2, 1, 2, 1, 1, 0, 5, 14] },
+                    { label: 'Só na escola (opção)', data: [0, 9, 9, 8, 1, 1, 10, 0] },
+                    { label: 'Só na escola (falta)', data: [0, 0, 0, 0, 1, 0, 0, 0] }
+                ],
+                'Desempenho Escolar': [
+                    { label: 'Reviso 1x/semana', data: [0, 4, 5, 0, 0, 0, 3, 0] },
+                    { label: 'Resumos diários', data: [2, 0, 0, 1, 1, 0, 2, 1] },
+                    { label: 'Estudo + dificuldade', data: [4, 0, 2, 15, 1, 6, 9, 13] },
+                    { label: 'Nenhuma estratégia', data: [17, 18, 26, 0, 15, 13, 14, 6] }
+                ],
+                'Esportes': [
+                    { label: '1x/semana', data: [4, 0, 3, 2, 1, 0, 3, 2] },
+                    { label: '2x/semana', data: [1, 1, 3, 0, 1, 2, 0, 3] },
+                    { label: '+3x/semana', data: [2, 16, 17, 11, 9, 13, 9, 19] },
+                    { label: 'Nenhuma vez', data: [18, 11, 6, 5, 9, 8, 6, 0] }
+                ],
+                'Hábito de Leitura': [
+                    { label: '1 dia/semana', data: [4, 8, 7, 1, 3, 1, 0, 0] },
+                    { label: '2 dias/semana', data: [2, 5, 3, 3, 0, 0, 0, 1] },
+                    { label: '+2 dias/semana', data: [2, 5, 7, 2, 0, 4, 7, 3] },
+                    { label: 'Nenhum dia', data: [13, 16, 13, 12, 26, 38, 38, 22] }
+                ],
+                'Tempo de Estudo Extra': [
+                    { label: '0,5h-1h', data: [4, 6, 1, 0, 1, 3, 51, 0] },
+                    { label: '1,5h-2h', data: [1, 0, 0, 4, 0, 1, 1, 0] },
+                    { label: '+2h', data: [0, 3, 0, 2, 7, 6, 6, 7] },
+                    { label: 'Nenhuma vez', data: [26, 21, 34, 20, 21, 19, 22, 24] }
+                ],
+                'Tempo em Tela (Não-Estudo)': [
+                    { label: '2-3 horas', data: [2, 21, 7, 0, 9, 3, 0, 7] },
+                    { label: '4-6 horas', data: [10, 6, 3, 0, 2, 8, 3, 7] },
+                    { label: '6-8 horas', data: [19, 10, 10, 19, 9, 12, 4, 3] },
+                    { label: '+8 horas', data: [11, 1, 6, 12, 18, 7, 34, 10] }
+                ],
+                'Transporte Escolar': [
+                    { label: 'Carro', data: [1, 0, 0, 0, 2, 0, 5, 0] },
+                    { label: 'A pé', data: [7, 8, 18, 11, 14, 14, 17, 18] },
+                    { label: 'Moto', data: [9, 6, 6, 6, 5, 7, 6, 2] },
+                    { label: 'Ônibus', data: [18, 18, 9, 14, 10, 7, 11, 6] }
+                ]
+            };
+
+            // --- Função de Download do CSV ---
+            const downloadCSV = () => {
+                let csvContent = "Turma,Pergunta,Resposta,Contagem\n"; // Cabeçalho do CSV
+
+                // Itera sobre cada tópico (Pergunta)
+                for (const [pergunta, datasets] of Object.entries(allRawData)) {
+                    // Itera sobre cada conjunto de dados (Resposta)
+                    for (const dataset of datasets) {
+                        const resposta = dataset.label;
+                        // Itera sobre os dados de cada turma
+                        dataset.data.forEach((contagem, index) => {
+                            const turma = turmas[index]; // Pega o nome da turma pelo índice
+                            // Adiciona uma linha ao CSV
+                            // Aspas são adicionadas para garantir que vírgulas nos dados não quebrem o CSV
+                            csvContent += `"${turma}","${pergunta}","${resposta}",${contagem}\n`;
+                        });
+                    }
+                }
+
+                // Cria um Blob com o conteúdo CSV
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                // Usa a função helper para baixar o blob
+                downloadBlob(blob, "dados_pesquisa_escola_MATUTINO.csv"); // Nome do arquivo atualizado
+            };
+
+            /**
+             * Helper function para baixar um Blob (CSV, ZIP, etc)
+             */
+            function downloadBlob(blob, filename) {
+                const link = document.createElement("a");
+                const url = URL.createObjectURL(blob);
+                link.setAttribute("href", url);
+                link.setAttribute("download", filename);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url); // Libera a memória
+            }
+
+            /**
+             * Helper function to wrap text on a canvas
+             * @param {CanvasRenderingContext2D} ctx - The canvas 2D context
+             * @param {string} text - The text to wrap
+             * @param {number} x - The x coordinate to start drawing
+             * @param {number} y - The y coordinate to start drawing (top of the first line)
+             * @param {number} maxWidth - The maximum width for the text block
+             * @param {number} lineHeight - The height of each line
+             */
+            function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+                let words = text.split(' ');
+                let line = '';
+                let lines = [];
+
+                // Divide o texto em linhas baseadas na largura máxima
+                for (let n = 0; n < words.length; n++) {
+                    let testLine = line + words[n] + ' ';
+                    let metrics = ctx.measureText(testLine);
+                    let testWidth = metrics.width;
+                    if (testWidth > maxWidth && n > 0) {
+                        lines.push(line);
+                        line = words[n] + ' ';
+                    } else {
+                        line = testLine;
+                    }
+                }
+                lines.push(line);
+
+                // Desenha as linhas centralizadas
+                lines.forEach((line, index) => {
+                    ctx.fillText(line.trim(), x, y + (index * lineHeight));
+                });
+                
+                return lines.length; // Retorna o número de linhas desenhadas
+            }
+
+            /**
+             * Gera uma imagem de gráfico (com título) e retorna como {filename, blob}
+             * Esta função é usada pelo 'Baixar Todos'
+             */
+            function generateChartImageForZip(chartId) {
+                return new Promise((resolve, reject) => {
+                    const chart = chartInstances[chartId];
+                    if (!chart) return reject(new Error(`Chart ${chartId} not found`));
+
+                    const canvas = chart.canvas;
+                    // Encontra o título pelo data-chart-id do botão mais próximo
+                    const titleElement = document.querySelector(`[data-chart-id="${chartId}"]`).closest('.bg-white').querySelector('h2');
+                    let title = titleElement ? titleElement.textContent.trim() : chartId;
+                    const filename = `grafico_${title.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.png`;
+
+                    // --- (Início da Lógica de Renderização - Copiado de downloadChart) ---
+                    const titleFontSize = 20;
+                    const titleLineHeight = titleFontSize * 1.2;
+                    const titlePaddingTop = 30;
+                    const titlePaddingBottom = 20;
+                    const canvasPadding = 40;
+                    const maxWidth = canvas.width - canvasPadding;
+
+                    const tempCtx = document.createElement('canvas').getContext('2d');
+                    tempCtx.font = `bold ${titleFontSize}px "Inter", sans-serif`;
+                    
+                    let words = title.split(' ');
+                    let line = '';
+                    let lineCount = 1;
+                    for (let n = 0; n < words.length; n++) {
+                        let testLine = line + words[n] + ' ';
+                        let metrics = tempCtx.measureText(testLine);
+                        let testWidth = metrics.width;
+                        if (testWidth > maxWidth && n > 0) {
+                            lineCount++;
+                            line = words[n] + ' ';
+                        } else {
+                            line = testLine;
+                        }
+                    }
+
+                    const totalTitleAreaHeight = (lineCount * titleLineHeight) + titlePaddingTop + titlePaddingBottom;
+                    const newCanvas = document.createElement('canvas');
+                    const ctx = newCanvas.getContext('2d');
+                    newCanvas.width = canvas.width;
+                    newCanvas.height = canvas.height + totalTitleAreaHeight;
+                    
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, newCanvas.width, newCanvas.height);
+                    ctx.font = `bold ${titleFontSize}px "Inter", sans-serif`;
+                    ctx.fillStyle = '#374151';
+                    ctx.textAlign = 'center';
+                    
+                    wrapText(ctx, title, newCanvas.width / 2, titlePaddingTop + titleFontSize, maxWidth, titleLineHeight);
+                    ctx.drawImage(canvas, 0, totalTitleAreaHeight);
+                    // --- (Fim da Lógica de Renderização) ---
+
+                    // Resolve a Promise com o Blob da imagem
+                    newCanvas.toBlob(blob => {
+                        if (blob) {
+                            resolve({ filename, blob });
+                        } else {
+                            reject(new Error('Falha ao converter canvas para blob'));
+                        }
+                    }, 'image/png');
+                });
+            }
+
+
+            // --- Função de Download do Gráfico (PNG) - Individual ---
+            const downloadChart = (e) => {
+                const button = e.currentTarget;
+                const chartId = button.dataset.chartId;
+                const chart = chartInstances[chartId]; // Pega a instância do gráfico
+
+                if (!chart) {
+                    console.error('Gráfico não encontrado:', chartId);
+                    return;
+                }
+
+                const canvas = chart.canvas; // Pega o canvas original
+
+                // Encontra o título do gráfico
+                const titleElement = button.closest('.bg-white').querySelector('h2');
+                let title = titleElement ? titleElement.textContent.trim() : chartId;
+                
+                // Limpa o título para um nome de arquivo
+                const filename = `grafico_${title.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.png`;
+
+                // --- Lógica de renderização de Título e Gráfico ---
+
+                // Define as dimensões para o título
+                const titleFontSize = 20; // Tamanho da fonte do título (base)
+                const titleLineHeight = titleFontSize * 1.2; // Altura da linha
+                const titlePaddingTop = 30; // Espaço acima do título
+                const titlePaddingBottom = 20; // Espaço entre o título e o gráfico
+                const canvasPadding = 40; // Espaço nas laterais do canvas
+                const maxWidth = canvas.width - canvasPadding; // Largura máx para o texto
+
+                // Cria um canvas temporário para medir o texto
+                const tempCtx = document.createElement('canvas').getContext('2d');
+                tempCtx.font = `bold ${titleFontSize}px "Inter", sans-serif`;
+                
+                // --- Medir e calcular altura do título com wrap ---
+                let words = title.split(' ');
+                let line = '';
+                let lineCount = 1;
+                for (let n = 0; n < words.length; n++) {
+                    let testLine = line + words[n] + ' ';
+                    let metrics = tempCtx.measureText(testLine);
+                    let testWidth = metrics.width;
+                    if (testWidth > maxWidth && n > 0) {
+                        lineCount++;
+                        line = words[n] + ' ';
+                    } else {
+                        line = testLine;
+                    }
+                }
+                // --- Fim da medição ---
+
+                // Calcula a altura total necessária para a área do título
+                const totalTitleAreaHeight = (lineCount * titleLineHeight) + titlePaddingTop + titlePaddingBottom;
+
+                // Cria um novo canvas temporário com fundo branco e espaço para o título
+                const newCanvas = document.createElement('canvas');
+                const ctx = newCanvas.getContext('2d');
+                
+                // Define o novo tamanho do canvas
+                newCanvas.width = canvas.width;
+                newCanvas.height = canvas.height + totalTitleAreaHeight; // Altura extra para o título
+                
+                // 1. Pinta o fundo de branco
+                ctx.fillStyle = '#ffffff'; // Define o fundo como branco
+                ctx.fillRect(0, 0, newCanvas.width, newCanvas.height);
+                
+                // 2. Desenha o Título (com wrap)
+                ctx.font = `bold ${titleFontSize}px "Inter", sans-serif`; // Fonte do título
+                ctx.fillStyle = '#374151'; // Cor do texto (text-gray-700)
+                ctx.textAlign = 'center'; // Centraliza o texto
+                
+                // Chama a função de wrap text
+                wrapText(ctx, title, newCanvas.width / 2, titlePaddingTop + titleFontSize, maxWidth, titleLineHeight);
+
+                // 3. Desenha o gráfico existente (com seu conteúdo) abaixo do título
+                ctx.drawImage(canvas, 0, totalTitleAreaHeight);
+
+                // Obtém a URL de dados do *novo* canvas com fundo e título
+                const url = newCanvas.toDataURL('image/png');
+
+                // Cria o link de download
+                const link = document.createElement("a");
+                link.setAttribute("href", url);
+                link.setAttribute("download", filename);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            };
+
+            // --- Função de Download de TODOS os Gráficos (ZIP) ---
+            const downloadAllChartsAsZip = async () => {
+                const zipButton = document.getElementById('downloadZipButton');
+                zipButton.disabled = true;
+                zipButton.textContent = 'Gerando... (0/8)';
+
+                const zip = new JSZip();
+                const folder = zip.folder("GRÁFICOS MATUTINO"); // Nome da pasta atualizado
+                const chartIds = Object.keys(chartInstances); // ['techChart', 'foodChart', ...]
+                let generatedCount = 0;
+
+                try {
+                    // Gera todas as imagens em paralelo
+                    const imagePromises = chartIds.map(id => 
+                        generateChartImageForZip(id).then(result => {
+                            generatedCount++;
+                            // Atualiza o progresso no botão
+                            zipButton.textContent = `Gerando... (${generatedCount}/${chartIds.length})`;
+                            return result;
+                        })
+                    );
+                    
+                    const images = await Promise.all(imagePromises);
+
+                    zipButton.textContent = 'Compactando...';
+
+                    // Adiciona todas as imagens ao folder dentro do zip
+                    for (const img of images) {
+                        folder.file(img.filename, img.blob);
+                    }
+
+                    // Gera o arquivo ZIP como um blob
+                    const zipBlob = await zip.generateAsync({ type: "blob" });
+
+                    // Usa a função helper para baixar o zip
+                    downloadBlob(zipBlob, 'GRAFICOS_MATUTINO.zip'); // Nome do arquivo atualizado
+
+                } catch (error) {
+                    console.error("Erro ao gerar ZIP:", error);
+                    // Alerta o usuário em caso de erro
+                    alert("Ocorreu um erro ao gerar o arquivo ZIP. Por favor, tente novamente.");
+                } finally {
+                    // Restaura o botão ao estado original
+                    zipButton.disabled = false;
+                    zipButton.textContent = 'Baixar Todos os Gráficos (ZIP)';
+                }
+            };
+
+
+            // --- Funções do Modal de Destaque ---
+            const modalElement = document.getElementById('highlightModal');
+            const modalCanvas = document.getElementById('modalCanvas');
+            const modalTitle = document.getElementById('modalTitle');
+
+            window.openHighlightModal = (e) => {
+                const button = e.currentTarget;
+                const chartId = button.dataset.chartId;
+                const originalChart = chartInstances[chartId];
+                
+                if (!originalChart) return;
+
+                // 1. Pega o Título
+                const titleElement = button.closest('.bg-white').querySelector('h2');
+                modalTitle.textContent = titleElement ? titleElement.textContent.trim() : 'Gráfico';
+
+                // 2. Destrói gráfico anterior (se existir)
+                if (modalChartInstance) {
+                    modalChartInstance.destroy();
+                }
+
+                // 3. Cria um novo gráfico no canvas do modal
+                // Usamos os dados (config) do gráfico original
+                modalChartInstance = new Chart(modalCanvas.getContext('2d'), {
+                    type: 'bar',
+                    data: originalChart.config.data, // Reutiliza os dados
+                    options: {
+                        ...originalChart.config.options, // Reutiliza as opções
+                        maintainAspectRatio: false // Garante que preenche a altura do modal
+                    }
+                });
+
+                // 4. Mostra o modal
+                modalElement.classList.remove('hidden');
+                setTimeout(() => modalElement.classList.remove('opacity-0'), 10); // Para transição
+            }
+
+            window.closeHighlightModal = () => {
+                modalElement.classList.add('opacity-0');
+                setTimeout(() => {
+                    modalElement.classList.add('hidden');
+                    // 5. Destrói o gráfico do modal ao fechar
+                    if (modalChartInstance) {
+                        modalChartInstance.destroy();
+                        modalChartInstance = null;
+                    }
+                }, 300); // Tempo da transição
+            }
+            // --- Fim das Funções do Modal ---
+
+
+            // --- Dados dos Gráficos (por turma) ---
+
+            // 1. Uso de Tecnologia
+            const techCtx = document.getElementById('techChart').getContext('2d');
+            const techDatasets = allRawData['Uso de Tecnologia'];
+            createBarChart(techCtx, {
+                labels: turmas,
+                datasets: convertToStackedPercentage(techDatasets, colors)
+            });
+
+            // 2. Alimentação
+            const foodCtx = document.getElementById('foodChart').getContext('2d');
+            const foodDatasets = allRawData['Alimentação'];
+            createBarChart(foodCtx, {
+                labels: turmas,
+                datasets: convertToStackedPercentage(foodDatasets, colors)
+            });
+
+            // 3. Desempenho Escolar
+            const perfCtx = document.getElementById('performanceChart').getContext('2d');
+            const perfDatasets = allRawData['Desempenho Escolar'];
+            createBarChart(perfCtx, {
+                labels: turmas,
+                datasets: convertToStackedPercentage(perfDatasets, colors)
+            });
+
+            // 4. Esportes
+            const sportsCtx = document.getElementById('sportsChart').getContext('2d');
+            const sportsDatasets = allRawData['Esportes'];
+            createBarChart(sportsCtx, {
+                labels: turmas,
+                datasets: convertToStackedPercentage(sportsDatasets, colors)
+            });
+
+            // 5. Hábito de Leitura
+            const readingCtx = document.getElementById('readingChart').getContext('2d');
+            const readingDatasets = allRawData['Hábito de Leitura'];
+            createBarChart(readingCtx, {
+                labels: turmas,
+                datasets: convertToStackedPercentage(readingDatasets, colors)
+            });
+
+            // 6. Tempo de Estudo Extra
+            const studyCtx = document.getElementById('studyChart').getContext('2d');
+            const studyDatasets = allRawData['Tempo de Estudo Extra'];
+            createBarChart(studyCtx, {
+                labels: turmas,
+                datasets: convertToStackedPercentage(studyDatasets, colors)
+            });
+
+            // 7. Tempo em Tela (Não-Estudo)
+            const screenCtx = document.getElementById('screenTimeChart').getContext('2d');
+            const screenDatasets = allRawData['Tempo em Tela (Não-Estudo)'];
+            createBarChart(screenCtx, {
+                labels: turmas,
+                datasets: convertToStackedPercentage(screenDatasets, colors)
+            });
+
+            // 8. Transporte Escolar
+            const transportCtx = document.getElementById('transportChart').getContext('2d');
+            const transportDatasets = allRawData['Transporte Escolar'];
+            createBarChart(transportCtx, {
+                labels: turmas,
+                datasets: convertToStackedPercentage(transportDatasets, colors)
+            });
+
+            // --- Adiciona o listener ao botão de download CSV ---
+            document.getElementById('downloadCsvButton').addEventListener('click', downloadCSV);
+
+            // --- Adiciona o listener ao botão de download ZIP ---
+            document.getElementById('downloadZipButton').addEventListener('click', downloadAllChartsAsZip);
+
+            // --- Adiciona listeners aos botões de download dos gráficos (individuais) ---
+            document.querySelectorAll('.download-chart-btn').forEach(button => {
+                button.addEventListener('click', downloadChart);
+            });
+
+            // --- Adiciona listeners aos botões de Destaque (NOVOS) ---
+            document.querySelectorAll('.highlight-chart-btn').forEach(button => {
+                button.addEventListener('click', openHighlightModal);
+            });
+
+        });
+    </script>
+</body>
+</html>
